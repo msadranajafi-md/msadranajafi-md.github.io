@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mohammad Sadra Najafi — Medical AI · Radiology · Oncology</title>
+  <meta name="description" content="Personal website of Mohammad Sadra Najafi, M.D. candidate at Hamadan University of Medical Sciences. Research in medical imaging, explainable ML, deep survival modeling, radiology and oncology AI." />
+  <meta name="author" content="Mohammad Sadra Najafi" />
+  <meta property="og:title" content="Mohammad Sadra Najafi — Medical AI · Radiology · Oncology" />
+  <meta property="og:description" content="M.D. candidate combining medical image analysis, explainable ML, and deep survival modeling for radiology and oncology." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060911'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%232dd4bf' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23f472b6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/img/ct-atlas-raw.webp" type="image/webp" />
+  <link rel="preload" as="image" href="assets/img/ct-atlas-seg.webp" type="image/webp" />
+  <link rel="stylesheet" href="assets/css/style.css?v=7" />
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+
+  <!-- ================= SCROLL-DRIVEN CT BACKDROP ================= -->
+  <div class="scan-field" id="scanField" aria-hidden="true">
+    <div class="scan-lamp"></div>
+    <div class="scan-stage">
+      <div class="scan-move" id="scanMove">
+        <div class="scan-plate" id="scanPlate">
+          <div class="scan-frame">
+            <div class="scan-slice scan-raw" id="scanRaw"></div>
+            <div class="scan-slice scan-seg" id="scanSeg"></div>
+            <div class="scan-beam" id="scanBeam"></div>
+            <span class="scan-mark m-top">A</span>
+            <span class="scan-mark m-left">R</span>
+            <span class="scan-mark m-right">L</span>
+            <span class="scan-mark m-bottom">P</span>
+          </div>
+        </div>
+        <div class="scan-ring"></div>
+      </div>
+    </div>
+    <div class="scan-vignette"></div>
+    <div class="scan-legend" id="scanLegend">
+      <span data-seg="brain"><i style="--c: #f6c56b"></i>Brain</span>
+      <span data-seg="hem"><i style="--c: #f472b6"></i>Hematoma</span>
+      <span data-seg="vent"><i style="--c: #60a5fa"></i>Ventricles</span>
+      <span data-seg="air"><i style="--c: #2dd4bf"></i>Air</span>
+      <span data-seg="mid"><i style="--c: #4ade80"></i>Midline</span>
+      <span class="scan-legend-note">3D Slicer labelmap</span>
+    </div>
+    <div class="scan-hud">
+      <span>AXIAL CT · BRAIN</span>
+      <span>W 350 · L 50</span>
+      <span id="scanSlice">SLICE 001 / 026</span>
+      <span id="scanSegPct">SEG 0%</span>
+    </div>
+  </div>
+
+  <!-- ================= NAV ================= -->
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="Home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">M.S. Najafi</span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#research">Research</a>
+        <a href="#projects">Projects</a>
+        <a href="#publications">Publications</a>
+        <a href="#experience">Experience</a>
+        <a href="#training">Training</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Change color theme" title="Change theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menuToggle" aria-label="Open menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="pulse-dot"></span> M.D. Candidate · Medical AI · Radiology &amp; Oncology</p>
+          <h1>
+            Mohammad Sadra Najafi
+            <span class="persian-name" lang="fa" dir="rtl">محمد صدرا نجفی</span>
+          </h1>
+          <p class="lead">
+            I am a medical doctor (M.D.) candidate at <strong>Hamadan University of Medical Sciences</strong>.
+            I work at the intersection of <strong>medical image analysis</strong>, <strong>explainable machine learning</strong>,
+            and <strong>deep survival modeling</strong> to build AI tools for radiology and oncology.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#projects">
+              View Projects
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/msadranajafi-md" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+              GitHub
+            </a>
+            <a class="btn btn-ghost" href="mailto:m.sadranajafi.ac@gmail.com">Email me</a>
+          </div>
+
+        </div>
+
+        <div class="hero-portrait">
+          <div class="portrait-frame">
+            <img src="assets/img/profile.webp" alt="Portrait of Mohammad Sadra Najafi" width="900" height="900" decoding="async" />
+          </div>
+        </div>
+      </div>
+      <a href="#research" class="scroll-hint" aria-label="Scroll down">
+        <span></span>
+      </a>
+    </section>
+
+    <!-- ================= RESEARCH FOCUS ================= -->
+    <section class="section" id="research">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Research Focus</p>
+          <h2>AI for radiology, oncology, and clinical decisions</h2>
+          <p class="section-lead">Three connected directions, from imaging data to survival prediction to clinical deployment.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card reveal">
+            <div class="card-icon teal">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <h3>Medical Imaging &amp; 3D Neuroimaging</h3>
+            <p>Volumetric segmentation of cranial CT/MRI in 3D Slicer, DICOM-to-NIfTI pipelines, and deep learning for quantitative surgical assessment — including chronic subdural hematoma and brain abscess cohorts.</p>
+            <ul class="mini-list">
+              <li>3D volumetric segmentation &amp; contouring</li>
+              <li>Automated hemorrhage &amp; brain re-expansion indices</li>
+              <li>Multicompartment MRI phenotyping</li>
+            </ul>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon pink">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 4-7 5 4"/><path d="M3 21h18"/></svg>
+            </div>
+            <h3>Oncology AI &amp; Survival Modeling</h3>
+            <p>Large-scale modeling of cancer registries (NIH SEER) with deep survival networks and competing risks. From 20-year breast cancer survival to cardio-oncology outcomes across nearly one million patients.</p>
+            <ul class="mini-list">
+              <li>DeepSurv, DeepHit, Cox PH</li>
+              <li>3-way competing risks (cancer, cardiovascular, other)</li>
+              <li>Calibration &amp; decision curve analysis</li>
+            </ul>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon violet">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/><path d="M19 3v4M17 5h4"/></svg>
+            </div>
+            <h3>Explainable ML &amp; Clinical Decision Support</h3>
+            <p>Interpretable models with TreeSHAP, time-dependent Integrated Gradients, fairness audits, and Streamlit risk calculators — plus computational genomics for clinical variant interpretation.</p>
+            <ul class="mini-list">
+              <li>SHAP &amp; Integrated Gradients XAI</li>
+              <li>Fairness audits &amp; calibration (ECE)</li>
+              <li>Clinical risk calculators</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROJECTS ================= -->
+    <section class="section section-alt" id="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Selected Projects</p>
+          <h2>Research code &amp; clinical AI pipelines</h2>
+          <p class="section-lead">Open-source repositories and technical projects. All code is on GitHub.</p>
+        </div>
+
+        <div class="project-list">
+          <article class="project reveal">
+            <div class="project-top">
+              <div>
+                <p class="project-kicker">Deep Survival &amp; Competing Risks · Cardio-Oncology · 2026</p>
+                <h3>Deep Survival &amp; Competing Risks Modeling in Breast Cancer (NIH SEER)</h3>
+              </div>
+              <a class="project-link" href="https://github.com/msadranajafi-md/SEER-Breast-Cancer-Deep-Survival" target="_blank" rel="noopener" aria-label="Open GitHub repository">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+              </a>
+            </div>
+            <p class="project-desc">
+              Modeled 20-year survival and 3-way competing risks (cancer, cardiovascular, other) across
+              <strong>975,282 invasive cases</strong> (SEER 17, 2004–2023). DeepSurv beat Cox PH
+              (C-index 0.8222 vs. 0.8095; IBS 0.1118 vs. 0.1178), and DeepHit achieved 0.8159 C-td for both
+              cancer and cardiovascular death, with time-dependent Integrated Gradients (2–18 yr) explainability.
+            </p>
+            <div class="metrics">
+              <div class="metric"><span class="metric-val">975,282</span><span class="metric-key">cases</span></div>
+              <div class="metric"><span class="metric-val">0.8222</span><span class="metric-key">DeepSurv C-index</span></div>
+              <div class="metric"><span class="metric-val">0.8159</span><span class="metric-key">DeepHit C-td</span></div>
+            </div>
+            <div class="tags">
+              <span>PyTorch (CUDA)</span><span>pycox</span><span>lifelines</span><span>Integrated Gradients</span><span>Pandas</span><span>PyArrow</span>
+            </div>
+          </article>
+
+          <article class="project reveal">
+            <div class="project-top">
+              <div>
+                <p class="project-kicker">Clinical AI &amp; Oncology · Explainable ML · 2026</p>
+                <h3>Explainable ML for 5-Year Breast Cancer Mortality (NIH SEER)</h3>
+              </div>
+              <a class="project-link" href="https://github.com/msadranajafi-md/SEER-Breast-Cancer-Explainable-AI" target="_blank" rel="noopener" aria-label="Open GitHub repository">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+              </a>
+            </div>
+            <p class="project-desc">
+              Built a temporally validated ML pipeline on <strong>404,976 invasive cases</strong>
+              (SEER 17, 2010–2018; 2017–2018 test n = 93,942). CatBoost outperformed XGBoost, LightGBM, and
+              logistic regression, with decision curve analysis (2%–50% net benefit), TreeSHAP explanations,
+              fairness audits, and a Streamlit clinical risk calculator.
+            </p>
+            <div class="metrics">
+              <div class="metric"><span class="metric-val">0.9154</span><span class="metric-key">ROC-AUC</span></div>
+              <div class="metric"><span class="metric-val">0.6648</span><span class="metric-key">PR-AUC</span></div>
+              <div class="metric"><span class="metric-val">0.0032</span><span class="metric-key">ECE (calibration)</span></div>
+            </div>
+            <div class="tags">
+              <span>Python</span><span>CatBoost</span><span>XGBoost</span><span>LightGBM</span><span>SHAP</span><span>Scikit-learn</span><span>Streamlit</span>
+            </div>
+          </article>
+
+          <article class="project reveal">
+            <div class="project-top">
+              <div>
+                <p class="project-kicker">Computational Genomics &amp; Medical AI</p>
+                <h3>DeepBRCA: ML &amp; Neural Network from Scratch for Variant Classification</h3>
+              </div>
+              <a class="project-link" href="https://github.com/msadranajafi-md/DeepBRCA-Variant-Classification" target="_blank" rel="noopener" aria-label="Open GitHub repository">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+              </a>
+            </div>
+            <p class="project-desc">
+              Benchmarked logistic regression, random forest, MLP, and a custom 4-layer NumPy neural network on
+              <strong>9,200+ BRCA1/2 variants</strong> across 25 in-silico scores for clinical variant interpretation.
+            </p>
+            <div class="metrics">
+              <div class="metric"><span class="metric-val">9,200+</span><span class="metric-key">BRCA1/2 variants</span></div>
+              <div class="metric"><span class="metric-val">25</span><span class="metric-key">in-silico scores</span></div>
+              <div class="metric"><span class="metric-val">4-layer</span><span class="metric-key">NumPy neural net</span></div>
+            </div>
+            <div class="tags">
+              <span>Python</span><span>NumPy</span><span>Scikit-learn</span><span>Pandas</span><span>Matplotlib</span>
+            </div>
+          </article>
+
+          <article class="project reveal">
+            <div class="project-top">
+              <div>
+                <p class="project-kicker">Medical Education &amp; 3D Anatomy · UMSHA · 2024–Present</p>
+                <h3>ScioForm: Optically Scanned 3D Virtual Anatomical Models</h3>
+              </div>
+            </div>
+            <p class="project-desc">
+              Lead investigator and software developer in the Department of Anatomy, UMSHA. Developed
+              optical-photogrammetry 3D virtual anatomical models (ScioForm) for medical education and evaluated
+              student cohort outcomes with Python-based statistical workflows.
+            </p>
+            <div class="tags">
+              <span>Photogrammetry</span><span>3D reconstruction</span><span>Python</span><span>Statistical analysis</span><span>Anatomy education</span>
+            </div>
+          </article>
+
+          <article class="project reveal">
+            <div class="project-top">
+              <div>
+                <p class="project-kicker">Medical Imaging · Shohada-e-Tajrish Hospital · 2026</p>
+                <h3>3D Volumetric Segmentation of Cranial CT/MRI Cohorts</h3>
+              </div>
+            </div>
+            <p class="project-desc">
+              Performed 3D volumetric segmentation, contouring, and DICOM-to-NIfTI conversion of cranial CT/MRI
+              scans (cSDH and neurosurgical cohorts) in 3D Slicer to support deep learning pipelines for
+              quantitative surgical assessment.
+            </p>
+            <div class="tags">
+              <span>3D Slicer</span><span>DICOM</span><span>NIfTI</span><span>Volumetric segmentation</span><span>Neuroradiology</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PUBLICATIONS ================= -->
+    <section class="section" id="publications">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Publications &amp; Manuscripts</p>
+          <h2>Books, manuscripts, and systematic reviews</h2>
+        </div>
+
+        <div class="pub-group reveal">
+          <h3 class="pub-group-title"><span class="pub-badge badge-book">Books · ISBN</span> Published Books</h3>
+          <ul class="pub-list">
+            <li class="pub">
+              <p class="pub-title">Dr. Dolphin Anatomy Series: Cardiovascular Anatomy</p>
+              <p class="pub-meta">Goharitaban, S., <strong>Najafi, M. S.</strong>, et al. (2024). ISBN: 978-622-114-042-8.</p>
+              <p class="pub-role">Contributing Co-Author · Visual Editor · Scientific Illustrator · Cover Designer</p>
+            </li>
+            <li class="pub">
+              <p class="pub-title">Dr. Dolphin Anatomy Series: Cardiovascular Embryology</p>
+              <p class="pub-meta">Goharitaban, S., <strong>Najafi, M. S.</strong>, et al. (2024). ISBN: 978-622-114-005-3.</p>
+              <p class="pub-role">Contributing Co-Author · Visual Editor · Scientific Illustrator · Cover Designer</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="pub-group reveal">
+          <h3 class="pub-group-title"><span class="pub-badge badge-prep">In Preparation</span> Original Research Manuscripts</h3>
+          <ul class="pub-list">
+            <li class="pub">
+              <p class="pub-title">Optically Scanned 3D Bone Models (ScioForm) as an Adjunct to Physical Head and Neck Osteology Instruction: A Prospective Controlled Study</p>
+              <p class="pub-meta"><strong>Najafi, M. S.</strong>, et al. — First Author · Manuscript in final preparation</p>
+            </li>
+            <li class="pub">
+              <p class="pub-title">Optical Photogrammetry and Specimen-Specific 3D Osteology Instruction Using ScioForm: A Classroom Method</p>
+              <p class="pub-meta"><strong>Najafi, M. S.</strong>, et al. — First Author · In final preparation for MethodsX</p>
+            </li>
+            <li class="pub">
+              <p class="pub-title">A Fully Automated 3D Deep Learning Framework for Volumetric Quantification of Chronic Subdural Hematoma: Developing Preoperative Hemorrhage and Postoperative Brain Re-expansion Indices</p>
+              <p class="pub-meta">Manuscript in preparation</p>
+            </li>
+            <li class="pub">
+              <p class="pub-title">Automated Multicompartment MRI Segmentation and Microbiology-Linked Structural Phenotyping of Brain Abscess: A Patient-Clustered Evaluation</p>
+              <p class="pub-meta">Manuscript in preparation</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="pub-group reveal">
+          <h3 class="pub-group-title"><span class="pub-badge badge-review">In Preparation</span> Systematic Reviews &amp; Meta-Analyses</h3>
+          <ul class="pub-list">
+            <li class="pub">
+              <p class="pub-title">AI-Based Differentiation Between Glioma and Brain Metastasis: A Systematic Review</p>
+              <p class="pub-meta">Co-Author · In preparation</p>
+            </li>
+            <li class="pub">
+              <p class="pub-title">Connectivity-Informed Machine Learning in Language Disorders of the Brain: A Systematic Review</p>
+              <p class="pub-meta">Co-Author · In preparation</p>
+            </li>
+            <li class="pub">
+              <p class="pub-title">Impact of Vitamin D Supplementation on Outcomes in Traumatic Brain Injury: A Systematic Review &amp; Meta-Analysis</p>
+              <p class="pub-meta">Co-Author · In preparation</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= EXPERIENCE ================= -->
+    <section class="section section-alt" id="experience">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Education &amp; Experience</p>
+          <h2>Clinical, research, and teaching path</h2>
+        </div>
+
+        <div class="timeline">
+          <div class="tl-item reveal">
+            <div class="tl-dot"></div>
+            <div class="tl-card">
+              <p class="tl-date">2026</p>
+              <h3>Medical Image Annotator &amp; Researcher</h3>
+              <p class="tl-org">Shohada-e-Tajrish Hospital · Tehran, Iran</p>
+              <p>3D volumetric segmentation, contouring, and DICOM-to-NIfTI conversion of cranial CT/MRI scans (cSDH and neurosurgical cohorts) in 3D Slicer for deep learning pipelines.</p>
+            </div>
+          </div>
+          <div class="tl-item reveal">
+            <div class="tl-dot"></div>
+            <div class="tl-card">
+              <p class="tl-date">2024 – Present</p>
+              <h3>Lead Investigator &amp; Software Developer — ScioForm Project</h3>
+              <p class="tl-org">Department of Anatomy, UMSHA</p>
+              <p>Developed optical-photogrammetry 3D virtual anatomical models for medical education and evaluated student cohort outcomes with Python-based statistical workflows.</p>
+            </div>
+          </div>
+          <div class="tl-item reveal">
+            <div class="tl-dot"></div>
+            <div class="tl-card">
+              <p class="tl-date">2024 – 2025</p>
+              <h3>Teaching Assistant — Practical Anatomy</h3>
+              <p class="tl-org">Department of Anatomy, UMSHA</p>
+              <p>Assisted in practical anatomy laboratory sessions and integrated 3D anatomical models to enhance students' spatial comprehension.</p>
+            </div>
+          </div>
+          <div class="tl-item reveal">
+            <div class="tl-dot"></div>
+            <div class="tl-card">
+              <p class="tl-date">Hamadan, Iran</p>
+              <h3>Clinical Workflow &amp; Trauma Registry Development</h3>
+              <p>Contributed to digital clinical workflow optimization and structured trauma documentation tools under clinical supervision.</p>
+            </div>
+          </div>
+          <div class="tl-item reveal">
+            <div class="tl-dot tl-dot-edu"></div>
+            <div class="tl-card">
+              <p class="tl-date">Current · 6th Semester</p>
+              <h3>Doctor of Medicine (M.D.)</h3>
+              <p class="tl-org">Hamadan University of Medical Sciences (UMSHA) · Hamadan, Iran</p>
+              <p>Basic sciences completed · GPA: 17.30 / 20.00</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SKILLS ================= -->
+    <section class="section" id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Technical &amp; Research Skills</p>
+          <h2>Tools I work with</h2>
+        </div>
+        <div class="grid-3">
+          <article class="card reveal">
+            <div class="card-icon teal">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>
+            </div>
+            <h3>Programming &amp; AI/ML</h3>
+            <div class="tags">
+              <span>Python</span><span>PyTorch</span><span>Scikit-learn</span><span>XGBoost</span><span>LightGBM</span><span>CatBoost</span><span>SHAP</span><span>NumPy</span><span>Pandas</span><span>PyArrow</span><span>Matplotlib</span><span>DeepSurv</span><span>DeepHit</span><span>Cox PH</span><span>pycox</span><span>lifelines</span><span>Streamlit</span><span>R (basic)</span><span>Git</span>
+            </div>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon blue">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 12h18M12 3v18"/></svg>
+            </div>
+            <h3>Medical Imaging &amp; Biostatistics</h3>
+            <div class="tags">
+              <span>3D Slicer</span><span>Volumetric segmentation</span><span>Labeling</span><span>DICOM-to-NIfTI</span><span>NIH SEER*Stat</span><span>Calibration</span><span>Decision Curve Analysis</span><span>SPSS</span>
+            </div>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon pink">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c-2 2-2 5 0 7-2 2-2 5 0 7 1 2 3 3 5 2M17 3c2 2 2 5 0 7 2 2 2 5 0 7-1 2-3 3-5 2M9 8h6M9 12h6M9 16h6"/></svg>
+            </div>
+            <h3>Molecular &amp; Biomedical</h3>
+            <div class="tags">
+              <span>Real-Time qPCR data analysis</span><span>Cancer biology</span><span>Molecular biology</span><span>Scientific illustration</span><span>3D reconstruction</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TRAINING ================= -->
+    <section class="section section-alt" id="training">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Training, Workshops &amp; Symposiums</p>
+          <h2>Specialized education</h2>
+        </div>
+        <div class="grid-3">
+          <article class="card reveal">
+            <div class="card-icon teal">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 8l10 5 10-5-10-5z"/><path d="M6 10v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+            </div>
+            <h3>AI, ML &amp; Medical Research</h3>
+            <ul class="mini-list">
+              <li>CS50's Introduction to Artificial Intelligence with Python — Harvard University (2026)</li>
+              <li>Writing Machine Learning-Based Original Articles in Medical Sciences (24 hrs) — IUMS &amp; TUMS (2026)</li>
+              <li>AI-Based Melanoma Skin Cancer Detection Using YOLO Neural Network — Maktabkhooneh (Nov 2026)</li>
+              <li>Machine Learning (10 hrs) &amp; Deep Learning (10 hrs) in Life and Medical Sciences — Biology Association, Iran Elites Network &amp; Bio Omics Academy</li>
+              <li>PythonRx: Prescription for AI in Medicine Success — Neuraitex Team (Fall 2024)</li>
+            </ul>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon pink">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+            </div>
+            <h3>Oncology, Molecular Biology &amp; Diagnostics</h3>
+            <ul class="mini-list">
+              <li>Comprehensive Cancer Course (170 hrs, 83 sessions) — Iranian Biologists Association &amp; Cancer Institute of Imam Khomeini Hospital (2026)</li>
+              <li>PCR and Real-Time PCR Data Analysis Workshop — Iranian Biologists Union</li>
+              <li>Ongoing: Peripheral blood smear malignant cell identification workshop</li>
+            </ul>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon violet">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h3>Scientific Symposiums</h3>
+            <ul class="mini-list">
+              <li>2nd MedAI Summit — International Summit on Artificial Intelligence in Healthcare (October 28–30, 2026)</li>
+              <li>4th Symposium on Artificial Intelligence in Health and Medicine: Parkinson's Disease — Iran University of Medical Sciences &amp; University of Tehran (July 11, 2024)</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTACT ================= -->
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="contact-box reveal">
+          <p class="eyebrow">Contact</p>
+          <h2>Let's collaborate on medical AI</h2>
+          <p class="section-lead">Open to research collaborations in radiology AI, oncology modeling, and clinical decision support.</p>
+          <div class="contact-links">
+            <a class="btn btn-primary" href="mailto:m.sadranajafi.ac@gmail.com">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
+              m.sadranajafi.ac@gmail.com
+            </a>
+            <a class="btn btn-ghost" href="https://www.linkedin.com/in/mohammadsadranajafi" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn btn-ghost" href="https://github.com/msadranajafi-md" target="_blank" rel="noopener">GitHub</a>
+            <a class="btn btn-ghost" href="https://orcid.org/0009-0003-4382-0367" target="_blank" rel="noopener">ORCID</a>
+          </div>
+        </div>
+
+        <div class="refs reveal">
+          <h3 class="refs-title">Academic References</h3>
+          <div class="grid-3">
+            <div class="ref-card">
+              <p class="ref-name">Dr. Mahdi Ramezani, Ph.D.</p>
+              <p class="ref-role">Assoc. Prof. of Anatomy, UMSHA · Advisor (ScioForm RCT &amp; TA)</p>
+              <a href="mailto:m.ramezani@edu.umsha.ac.ir">m.ramezani@edu.umsha.ac.ir</a>
+            </div>
+            <div class="ref-card">
+              <p class="ref-name">Dr. Ahmad Piriaei, M.D.</p>
+              <p class="ref-role">Attending Neurosurgeon, UMSHA · Supervisor (Trauma Registry)</p>
+              <a href="mailto:ahmad.piriaei@gmail.com">ahmad.piriaei@gmail.com</a>
+            </div>
+            <div class="ref-card">
+              <p class="ref-name">Dr. Sepide Goharitaban, Ph.D.</p>
+              <p class="ref-role">Asst. Prof. of Anatomy, UMSHA · Book Series Mentor</p>
+              <a href="mailto:gohari_sepide@yahoo.com">gohari_sepide@yahoo.com</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>© 2026 Mohammad Sadra Najafi · M.D. Candidate · Medical AI, Radiology &amp; Oncology</p>
+      <p class="footer-note">CT backdrop: de-identified brain CT + 3D Slicer segmentation · Hosted on GitHub Pages</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=7"></script>
+</body>
+</html>
